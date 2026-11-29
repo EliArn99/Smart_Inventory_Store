@@ -9,7 +9,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
-from django.db.models import Avg, Count, F, Q
+from django.db.models import Avg, Count, F, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
@@ -875,15 +875,44 @@ def add_post(request):
 
 @staff_member_required
 def inventory_report_view(request):
-    low_stock_books = (
-        Product.objects
-        .select_related("category")
-        .filter(stock__lte=5)
-        .order_by("stock")
+    # The dashboard reports only products available in the catalog.
+    active_products = Product.objects.filter(is_active=True)
+
+    stats = active_products.aggregate(
+        total_products=Count("pk"),
+        total_stock=Sum("stock", default=0),
+        low_stock_count=Count(
+            "pk",
+            filter=Q(stock__gte=1, stock__lte=5),
+        ),
+        out_of_stock_count=Count(
+            "pk",
+            filter=Q(stock=0),
+        ),
+    )
+
+    low_stock_products = (
+        active_products.select_related("category")
+        .filter(stock__gte=1, stock__lte=5)
+        .order_by("stock", "name")[:10]
+    )
+
+    out_of_stock_products = (
+        active_products.select_related("category")
+        .filter(stock=0)
+        .order_by("name")[:10]
+    )
+
+    recent_movements = (
+        StockMovement.objects.select_related("product", "order")
+        .order_by("-created_at", "-pk")[:10]
     )
 
     context = {
-        "low_stock_books": low_stock_books,
+        "stats": stats,
+        "low_stock_products": low_stock_products,
+        "out_of_stock_products": out_of_stock_products,
+        "recent_movements": recent_movements,
     }
     return render(request, "admin/inventory_report.html", context)
 
