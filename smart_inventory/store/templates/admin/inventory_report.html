@@ -1,0 +1,264 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<style>
+    .stockpilot-dashboard {
+        max-width: 1200px;
+        margin: 20px auto;
+    }
+
+    .stockpilot-dashboard .dashboard-lead {
+        margin: 8px 0 24px;
+    }
+
+    .stockpilot-dashboard .dashboard-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 16px;
+        margin-bottom: 30px;
+    }
+
+    .stockpilot-dashboard .dashboard-card {
+        padding: 20px;
+        border: 1px solid var(--hairline-color, #ddd);
+        border-radius: 8px;
+        background: var(--body-bg, #fff);
+    }
+
+    .stockpilot-dashboard .dashboard-card h2 {
+        margin: 0 0 10px;
+        font-size: 15px;
+        color: var(--body-quiet-color, #666);
+    }
+
+    .stockpilot-dashboard .dashboard-card strong {
+        font-size: 30px;
+    }
+
+    .stockpilot-dashboard .dashboard-section {
+        margin: 28px 0;
+    }
+
+    .stockpilot-dashboard .dashboard-table {
+        overflow-x: auto;
+    }
+
+    .stockpilot-dashboard table {
+        width: 100%;
+    }
+
+    .stockpilot-dashboard th,
+    .stockpilot-dashboard td {
+        padding: 10px 12px;
+        text-align: left;
+    }
+
+    .stockpilot-dashboard .stock-zero {
+        font-weight: bold;
+        color: #b42318;
+    }
+
+    .stockpilot-dashboard .stock-low {
+        font-weight: bold;
+        color: #b54708;
+    }
+
+    .stockpilot-dashboard .stock-positive {
+        color: #067647;
+    }
+
+    .stockpilot-dashboard .stock-negative {
+        color: #b42318;
+    }
+</style>
+
+<div class="stockpilot-dashboard">
+    <h1>StockPilot — Inventory Dashboard</h1>
+
+    <p class="dashboard-lead">
+        Преглед на активните продукти и последните складови движения.
+    </p>
+
+    <!-- DASHBOARD STATISTICS -->
+    <div class="dashboard-cards">
+
+        <section class="dashboard-card">
+            <h2>Активни продукти</h2>
+            <strong>{{ stats.total_products }}</strong>
+        </section>
+
+        <section class="dashboard-card">
+            <h2>Налични бройки</h2>
+            <strong>{{ stats.total_stock }}</strong>
+        </section>
+
+        <section class="dashboard-card">
+            <h2>Ниска наличност (1–5)</h2>
+            <strong class="stock-low">
+                {{ stats.low_stock_count }}
+            </strong>
+        </section>
+
+        <section class="dashboard-card">
+            <h2>Изчерпани продукти</h2>
+            <strong class="stock-zero">
+                {{ stats.out_of_stock_count }}
+            </strong>
+        </section>
+
+    </div>
+
+    <!-- LOW STOCK PRODUCTS -->
+    <section class="dashboard-section">
+        <h2>Продукти с ниска наличност</h2>
+
+        <div class="dashboard-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Продукт</th>
+                        <th>SKU</th>
+                        <th>Наличност</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product in low_stock_products %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'admin:store_product_change' product.pk %}">
+                                {{ product.name }}
+                            </a>
+                        </td>
+                        <td>{{ product.sku }}</td>
+                        <td class="stock-low">
+                            {{ product.stock }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            Няма продукти с ниска наличност.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- OUT OF STOCK PRODUCTS -->
+    <section class="dashboard-section">
+        <h2>Изчерпани продукти</h2>
+
+        <div class="dashboard-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Продукт</th>
+                        <th>SKU</th>
+                        <th>Наличност</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product in out_of_stock_products %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'admin:store_product_change' product.pk %}">
+                                {{ product.name }}
+                            </a>
+                        </td>
+                        <td>{{ product.sku }}</td>
+                        <td class="stock-zero">
+                            0
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            Няма изчерпани продукти.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- RECENT STOCK MOVEMENTS -->
+    <section class="dashboard-section">
+        <h2>Последни складови движения</h2>
+
+        <div class="dashboard-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Продукт</th>
+                        <th>Причина</th>
+                        <th>Промяна</th>
+                        <th>Преди</th>
+                        <th>След</th>
+                        <th>Поръчка</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for movement in recent_movements %}
+                    <tr>
+                        <td>
+                            {{ movement.created_at|date:"d.m.Y H:i" }}
+                        </td>
+
+                        <td>
+                            {{ movement.product.name }}
+                        </td>
+
+                        <td>
+                            {{ movement.get_reason_display }}
+                        </td>
+
+                        <td>
+                            {% if movement.quantity_change > 0 %}
+                                <span class="stock-positive">
+                                    +{{ movement.quantity_change }}
+                                </span>
+                            {% else %}
+                                <span class="stock-negative">
+                                    {{ movement.quantity_change }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ movement.stock_before }}</td>
+
+                        <td>{{ movement.stock_after }}</td>
+
+                        <td>
+                            {{ movement.order_id|default:"—" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            Все още няма складови движения.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p>
+            <a href="{% url 'admin:store_stockmovement_changelist' %}">
+                Всички складови движения
+            </a>
+        </p>
+    </section>
+</div>
+{% endblock %}
