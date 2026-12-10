@@ -1,0 +1,25 @@
+
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="module" style="margin-bottom: 24px;">
+    <h2>StockPilot — Inventory Management</h2>
+
+    <div style="padding: 16px;">
+        <p>
+            Преглед на складовите наличности,
+            продуктите с ниска наличност
+            и последните движения.
+        </p>
+
+        <p>
+            <a href="{% url 'store:inventory_report' %}"
+               class="button">
+                Отвори Inventory Dashboard →
+            </a>
+        </p>
+    </div>
+</div>
+
+{{ block.super }}
+{% endblock %}
