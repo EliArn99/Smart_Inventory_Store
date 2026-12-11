@@ -68,10 +68,15 @@ class Product(models.Model):
 
     @property
     def imageURL(self):
-        try:
+        from django.templatetags.static import static
+
+        if self.image:
             return self.image.url
-        except ValueError:
-            return ""
+
+        if self.sku and self.sku.startswith("DEMO-SP-"):
+            return static(f"images/demo-books/{self.sku}.png")
+
+        return static("images/placeholder.png")
 
 
 class Order(models.Model):

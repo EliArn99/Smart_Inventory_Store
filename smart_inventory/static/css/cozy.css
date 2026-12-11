@@ -1,0 +1,200 @@
+
+/* StockPilot — Cozy Bookstore Theme */
+
+:root {
+    --primary-dark: #315540;
+    --primary-light: #537861;
+    --accent: #d9b37c;
+    --accent-dark: #be955e;
+    --card-shadow: 0 8px 28px rgba(49, 65, 45, 0.09);
+    --transition: all 0.2s ease;
+}
+
+body {
+    background-color: #f8f2e8;
+    color: #372f28;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+h1, h2, h3, .book-title {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Navigation */
+.cozy-navbar {
+    background: #315540;
+    border-bottom: 3px solid #d9b37c;
+    box-shadow: 0 4px 18px rgba(30, 45, 32, 0.16);
+}
+
+.cozy-navbar .navbar-brand {
+    color: #fff1d8 !important;
+    font-family: Georgia, serif;
+    font-size: 1.4rem;
+}
+
+.cozy-navbar .nav-link {
+    color: #f6e9d3 !important;
+}
+
+.cozy-navbar .nav-link:hover,
+.cozy-navbar .navbar-brand:hover {
+    color: #ffffff !important;
+}
+
+.cozy-navbar .navbar-toggler {
+    border-color: #d9b37c;
+}
+
+.cozy-navbar .navbar-toggler i {
+    color: #fff1d8;
+}
+
+.cozy-navbar .form-control {
+    border-radius: 12px;
+}
+
+/* Store layout */
+.store-sidebar,
+.store-content-card {
+    background: #fffdf8;
+    border: 1px solid #e9ddc9;
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+}
+
+.sidebar-title,
+.store-toolbar h2 {
+    color: #315540;
+}
+
+.category-list a:hover,
+.category-list .active-category a {
+    background: #f0e2c9;
+    color: #315540;
+}
+
+/* Product cards */
+.book-card {
+    background: #fffdf8;
+    border: 1px solid #e8ddca;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(55, 47, 40, 0.07);
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(55, 47, 40, 0.14);
+}
+
+.book-image-wrap {
+    background: #f1e8d9;
+}
+
+.book-title,
+.book-price {
+    color: #315540;
+}
+
+.book-title-link:hover .book-title {
+    color: #8c623d;
+}
+
+.book-footer {
+    background: #fff8ed;
+    border-top: 1px solid #eadfcf;
+}
+
+.book-badge {
+    background: #d9b37c;
+    color: #31291f;
+}
+
+/* Missing book covers */
+.cozy-book-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    background: linear-gradient(145deg, #e8d8ba, #f8f0df);
+    color: #315540;
+    text-align: center;
+}
+
+.cozy-book-placeholder i {
+    font-size: 3.5rem;
+}
+
+.cozy-book-placeholder span {
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+}
+
+.cozy-book-placeholder[hidden],
+.book-image-wrap img[hidden] {
+    display: none !important;
+}
+
+/* Buttons */
+.btn-add-cart,
+.btn-accent {
+    background-color: #315540;
+    border-color: #315540;
+    color: #ffffff;
+    border-radius: 10px;
+}
+
+.btn-add-cart:hover,
+.btn-accent:hover {
+    background-color: #244332;
+    border-color: #244332;
+    color: #ffffff;
+}
+
+.form-control:focus {
+    border-color: #71917a;
+    box-shadow: 0 0 0 0.2rem rgba(83, 120, 97, 0.18);
+}
+
+/* Bookstore photographs */
+.banner-carousel {
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.carousel-caption {
+    background: rgba(35, 57, 43, 0.83);
+    border-radius: 14px;
+}
+
+.carousel-caption h3 {
+    color: #f3d9a8;
+}
+
+/* Footer */
+footer.bg-dark {
+    background-color: #263f31 !important;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+    .store-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .book-card {
+        width: 100%;
+    }
+
+    .cozy-navbar .navbar-collapse {
+        padding: 16px 0;
+    }
+
+    .book-footer {
+        gap: 12px;
+    }
+}

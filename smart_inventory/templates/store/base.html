@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}BookNook{% endblock %}</title>
+    <title>{% block title %}StockPilot Books{% endblock %}</title>
 
     <!-- SEO -->
     <meta name="description" content="Онлайн книжарница с богато разнообразие от книги.">
-    <meta name="author" content="BookNook">
+    <meta name="author" content="StockPilot Books">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,18 +21,18 @@
           integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
           crossorigin="anonymous">
 
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=1.0">
-
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/cozy.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'store/css/cozy.css' %}?v=1">
 </head>
 
 <body>
 
-<nav class="navbar navbar-expand-lg sticky-top" style="background-color:#3B153A;">
+<nav class="navbar navbar-expand-lg sticky-top cozy-navbar">
     <div class="container">
 
         <a class="navbar-brand text-warning fw-bold" href="{% url 'store:store' %}">
-            <i class="fas fa-book-open me-2"></i>BookNook
+            <i class="fas fa-book-open me-2"></i>StockPilot Books
         </a>
 
         <button class="navbar-toggler text-warning" type="button"
@@ -70,7 +70,9 @@
                         <li><a class="dropdown-item" href="{% url 'store:profile_details' %}">Профил</a></li>
                         <li><a class="dropdown-item" href="{% url 'store:wishlist' %}">Wishlist</a></li>
                         <li><a class="dropdown-item" href="{% url 'store:blog_list' %}">Блог</a></li>
-                        <li><hr></li>
+                        <li>
+                            <hr>
+                        </li>
                         <li>
                             <form method="post" action="{% url 'logout' %}">
                                 {% csrf_token %}
@@ -84,13 +86,34 @@
             {% endif %}
 
             <!-- Cart -->
-            <a href="{% url 'store:cart' %}" class="position-relative">
-                <img src="{% static 'images/shopping-cart.png' %}" width="28">
+
+            <!-- Cart -->
+            <a href="{% url 'store:cart' %}"
+               class="position-relative d-inline-flex align-items-center text-light"
+               aria-label="Отвори количката"
+               title="Количка">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="28"
+                     height="28"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="#FFF1D8"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+
                 <span id="cart-total"
                       class="badge bg-danger position-absolute top-0 start-100 translate-middle {% if cartItems == 0 %}d-none{% endif %}">
-                    {{ cartItems }}
-                </span>
+        {{ cartItems }}
+    </span>
             </a>
+
 
         </div>
     </div>
@@ -102,7 +125,7 @@
 
 <footer class="bg-dark text-light mt-auto py-4">
     <div class="container text-center">
-        <p class="mb-0">&copy; 2026 BookNook</p>
+        <p class="mb-0">&copy; 2026 StockPilot Books</p>
     </div>
 </footer>
 
